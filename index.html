@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Assinatura de E-mail — Diversa Tecnologia</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce3ec;
+      --brand: #00529b;
+      --brand-dark: #003e75;
+      --brand-light: #00a8e8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --radius: 10px;
+      --shadow: 0 8px 26px rgba(0, 42, 82, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Calibri, "Segoe UI", Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #00529b 0%, #00a8e8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .compat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8f2fc;
+      border: 1px solid #c7dff7;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .layout {
+      max-width: 1380px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 15px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--brand);
+      margin: 18px 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e7edf4;
+    }
+
+    .group-label:first-child {
+      margin-top: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field label .opt {
+      font-weight: 400;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="url"] {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input[type="text"]:focus,
+    .field input[type="email"]:focus,
+    .field input[type="url"]:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(0, 82, 155, 0.12);
+    }
+
+    .photo-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border: 1px dashed #b9cde2;
+      border-radius: 8px;
+      background: #f8fbff;
+    }
+
+    .photo-mini-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--brand);
+      background: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .photo-mini-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    details.institutional-box {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    details.institutional-box summary {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+
+    details.institutional-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.institutional-box summary::after {
+      content: '+';
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    details.institutional-box[open] summary::after {
+      content: '−';
+    }
+
+    .institutional-inner {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .form-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e7edf4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .autosave-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .autosave-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      display: inline-block;
+    }
+
+    .preview-column {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .email-frame {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .email-bar {
+      padding: 9px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      display: inline-block;
+    }
+
+    .email-sample-msg {
+      padding: 18px 24px 12px;
+      font-size: 13.5px;
+      color: #64748b;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .email-sample-msg p {
+      margin: 0 0 4px;
+    }
+
+    .signature-stage {
+      padding: 22px 24px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #b9c5d3;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+    }
+
+    .toast {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.visible {
+      display: flex;
+    }
+
+    .toast.success {
+      background: #ecfdf5;
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .toast.error {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .guide-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .guide-card h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .guide-steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .guide-steps li {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .guide-steps strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 11px;
+      align-items: center;
+      justify-content: center;
+      margin-right: 5px;
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-column {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-header {
+        padding: 14px 16px;
+      }
+
+      .layout {
+        padding: 0 14px;
+        margin-top: 16px;
+      }
+
+      .form-grid,
+      .actions-grid,
+      .guide-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .signature-stage {
+        padding: 16px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,2 22,20 2,20" fill="#ffffff" opacity="0.92"></polygon>
+            <polygon points="12,8 18,19 6,19" fill="#00529b"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Gerador de Assinatura — Diversa Tecnologia</h1>
+          <p>Personalize seus dados, envie sua foto opcional e copie diretamente para Outlook, Exchange ou Gmail.</p>
+        </div>
+      </div>
+      <div class="compat-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        100% Tabelas HTML &amp; CSS Inline
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Coluna Esquerda: Formulário -->
+    <section class="card" aria-label="Formulário de edição">
+      <div class="card-header">
+        <h2>Dados do Colaborador</h2>
+        <span>Edição em tempo real</span>
+      </div>
+      <div class="card-body">
+        <form id="sigForm" autocomplete="off">
+          <div class="group-label">Identificação</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="nome">Nome Completo</label>
+              <input type="text" id="nome" name="nome" placeholder="Ex.: João Gabriel de Souza">
+            </div>
+
+            <div class="field full">
+              <label for="cargo">Cargo</label>
+              <input type="text" id="cargo" name="cargo" placeholder="Ex.: Analista de Suporte">
+            </div>
+
+            <div class="field full">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" name="email" placeholder="nome@diversatecnologia.com.br">
+            </div>
+
+            <div class="field full">
+              <label>Foto de Perfil <span class="opt">(opcional — recortada em círculo)</span></label>
+              <div class="photo-controls">
+                <div class="photo-mini-preview" id="miniPhotoPreview">Sem foto</div>
+                <div class="photo-buttons">
+                  <input type="file" id="fotoInput" class="file-input-hidden" accept="image/*">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnChoosePhoto">Enviar Foto</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" id="btnRemovePhoto" style="display: none;">Remover foto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="group-label">Contatos &amp; Canais</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="endereco">Endereço</label>
+              <input type="text" id="endereco" name="endereco" placeholder="Av. Graça Aranha, 19 - Grupo 601 - Centro - RJ">
+            </div>
+
+            <div class="field">
+              <label for="telefone">Telefone Fixo</label>
+              <input type="text" id="telefone" name="telefone" placeholder="(21) 3905-8511">
+            </div>
+
+            <div class="field">
+              <label for="whatsapp">WhatsApp</label>
+              <input type="text" id="whatsapp" name="whatsapp" placeholder="(21) 96637-2349">
+            </div>
+
+            <div class="field">
+              <label for="site">Site</label>
+              <input type="url" id="site" name="site" placeholder="https://diversatecnologia.com.br">
+            </div>
+
+            <div class="field">
+              <label for="chamados">Portal de Chamados</label>
+              <input type="url" id="chamados" name="chamados" placeholder="https://diversa.suport.cloud">
+            </div>
+
+            <div class="field full">
+              <label for="logoUrl">URL do Logo Diversa Tecnologia <span class="opt">(opcional — se vazio usa logo inline)</span></label>
+              <input type="url" id="logoUrl" name="logoUrl" placeholder="https://... (deixe vazio para usar o logotipo nativo)">
+            </div>
+          </div>
+
+          <details class="institutional-box">
+            <summary>Links Institucionais (Redes Sociais, Indicação &amp; Avaliação)</summary>
+            <div class="institutional-inner">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="linkYoutube">YouTube</label>
+                  <input type="url" id="linkYoutube" name="linkYoutube">
+                </div>
+                <div class="field">
+                  <label for="linkInstagram">Instagram</label>
+                  <input type="url" id="linkInstagram" name="linkInstagram">
+                </div>
+                <div class="field">
+                  <label for="linkWhatsappSocial">WhatsApp (Ícone) <span class="opt">(vazio = nº acima)</span></label>
+                  <input type="url" id="linkWhatsappSocial" name="linkWhatsappSocial" placeholder="Automático pelo WhatsApp acima">
+                </div>
+                <div class="field">
+                  <label for="linkLinkedin">LinkedIn</label>
+                  <input type="url" id="linkLinkedin" name="linkLinkedin">
+                </div>
+                <div class="field full">
+                  <label for="linkFacebook">Facebook</label>
+                  <input type="url" id="linkFacebook" name="linkFacebook">
+                </div>
+                <div class="field full">
+                  <label for="linkIndicacao">Link de Indicação ("Clique aqui para enviar sua indicação!")</label>
+                  <input type="url" id="linkIndicacao" name="linkIndicacao">
+                </div>
+                <div class="field full">
+                  <label for="linkAvaliacao">Link Avaliação Google</label>
+                  <input type="url" id="linkAvaliacao" name="linkAvaliacao">
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="form-footer">
+            <div class="autosave-note">
+              <span class="autosave-dot" aria-hidden="true"></span>
+              Salvo automaticamente no navegador
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnReset">Restaurar Padrão</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Coluna Direita: Pré-visualização + Exportação -->
+    <section class="preview-column" aria-label="Pré-visualização e exportação">
+      <div class="card">
+        <div class="card-header">
+          <h2>Pré-visualização em Tempo Real</h2>
+          <span>Compatível com Outlook, Exchange e Gmail</span>
+        </div>
+        <div class="card-body">
+          <div class="email-frame">
+            <div class="email-bar">
+              <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span>Visualização em corpo de e-mail</span>
+            </div>
+            <div class="email-sample-msg">
+              <p>Olá,</p>
+              <p>Qualquer dúvida ou solicitação, permanecemos à disposição.</p>
+            </div>
+            <div class="signature-stage" id="previewStage"></div>
+          </div>
+
+          <div class="actions-grid">
+            <button type="button" class="btn btn-primary" id="btnCopyRich">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copiar Assinatura (Colar no Outlook / Exchange)
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnDownloadHtml">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Baixar Arquivo .HTML
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnCopyCode">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              Copiar Código HTML
+            </button>
+          </div>
+
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <aside class="guide-card" aria-label="Instruções de instalação">
+        <h3>Como aplicar a assinatura em 3 passos</h3>
+        <ol class="guide-steps">
+          <li>
+            <strong><span class="step-badge">1</span>Copiar</strong>
+            Clique em <em>Copiar Assinatura (Colar no Outlook / Exchange)</em> para copiar todo o layout com ícones e links.
+          </li>
+          <li>
+            <strong><span class="step-badge">2</span>Abrir Assinaturas</strong>
+            No <strong>Outlook / OWA</strong>: <em>Configurações &rarr; Conta &rarr; Assinaturas</em>. No <strong>Gmail</strong>: <em>Configurações &rarr; Assinatura</em>.
+          </li>
+          <li>
+            <strong><span class="step-badge">3</span>Colar e Salvar</strong>
+            Pressione <strong>Ctrl + V</strong> dentro do editor de assinatura, defina como padrão e salve.
+          </li>
+        </ol>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'diversa_assinatura_v1';
+
+      const DEFAULTS = {
+        nome: 'João Gabriel de Souza',
+        cargo: 'Gestão Suporte · N3',
+        email: 'gabriel@diversatecnologia.com.br',
+        fotoDataUrl: '',
+        endereco: 'Av. Graça Aranha, 19 - Grupo 601 - Centro - RJ',
+        telefone: '(21) 3905-8511',
+        site: 'https://diversatecnologia.com.br',
+        chamados: 'https://diversa.suport.cloud',
+        whatsapp: '(21) 96637-2349',
+        logoUrl: '',
+        linkYoutube: 'https://www.youtube.com/@diversatecnologia',
+        linkInstagram: 'https://www.instagram.com/diversatecnologia',
+        linkWhatsappSocial: '',
+        linkLinkedin: 'https://www.linkedin.com/company/diversa-tecnologia',
+        linkFacebook: 'https://www.facebook.com/diversatecnologia',
+        linkIndicacao: 'https://diversatecnologia.com.br',
+        linkAvaliacao: 'https://g.page/r/Cbi_RJOoL9jOEAE/review'
+      };
+
+      const LEGAL_NOTICE =
+        'Este e-mail e quaisquer arquivos anexos são confidenciais e podem ser legalmente protegidos. ' +
+        'Eles são destinados exclusivamente ao uso do indivíduo ou da entidade a quem foram endereçados. ' +
+        'Se você não é o destinatário pretendido ou a pessoa responsável por encaminhar este e-mail ao destinatário pretendido, ' +
+        'saiba que qualquer disseminação, distribuição ou cópia deste e-mail é estritamente proibida. ' +
+        'Se você recebeu este e-mail por engano, por favor, notifique o remetente imediatamente e exclua-o de seu sistema. ' +
+        'A segurança do e-mail não pode ser garantida e, portanto, não nos responsabilizamos por qualquer dano causado por vírus ' +
+        'ou outras ameaças cibernéticas que possam estar presentes ou transmitidas por este e-mail. ' +
+        'Não revele, copie, distribua ou use as informações contidas neste e-mail para qualquer propósito não autorizado.';
+
+      const form = document.getElementById('sigForm');
+      const previewStage = document.getElementById('previewStage');
+      const miniPhotoPreview = document.getElementById('miniPhotoPreview');
+      const fotoInput = document.getElementById('fotoInput');
+      const btnChoosePhoto = document.getElementById('btnChoosePhoto');
+      const btnRemovePhoto = document.getElementById('btnRemovePhoto');
+      const toastEl = document.getElementById('toast');
+
+      const textFieldIds = [
+        'nome', 'cargo', 'email', 'endereco', 'telefone', 'site',
+        'chamados', 'whatsapp', 'logoUrl', 'linkYoutube', 'linkInstagram',
+        'linkWhatsappSocial', 'linkLinkedin', 'linkFacebook',
+        'linkIndicacao', 'linkAvaliacao'
+      ];
+
+      let currentFotoDataUrl = '';
+      let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeUrl(raw) {
+        const val = String(raw || '').trim();
+        if (!val) return '';
+        if (/^(https?:\/\/|mailto:|tel:)/i.test(val)) return val;
+        return 'https://' + val;
+      }
+
+      function buildTelHref(rawPhone) {
+        const trimmed = String(rawPhone || '').trim();
+        const digits = trimmed.replace(/\D/g, '');
+        if (!digits) return '';
+        if (trimmed.startsWith('+')) return 'tel:+' + digits;
+        if (digits.startsWith('55') && digits.length >= 12) return 'tel:+' + digits;
+        return 'tel:+55' + digits;
+      }
+
+      function buildWaHref(rawPhone) {
+        const digits = String(rawPhone || '').replace(/\D/g, '');
+        if (!digits) return '';
+        const full = (digits.startsWith('55') && digits.length >= 12) ? digits : ('55' + digits);
+        return 'https://wa.me/' + full;
+      }
+
+      function formatWaDisplay(rawPhone) {
+        const trimmed = String(rawPhone || '').trim();
+        const m = trimmed.match(/^\((\d{2})\)\s*(.+)$/);
+        if (m) return m[1] + ' ' + m[2];
+        return trimmed;
+      }
+
+      // Gera PNGs inline via Canvas para garantir fidelidade 100% ao colar no Outlook/Exchange/Gmail
+      function makePngIcon(size, drawFn) {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = size * scale;
+        canvas.height = size * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        drawFn(ctx, size);
+        return canvas.toDataURL('image/png');
+      }
+
+      function createIcons() {
+        const blue = '#00529b';
+        const lightBlue = '#00a8e8';
+
+        const logoMark = makePngIcon(34, function (ctx) {
+          ctx.beginPath();
+          ctx.moveTo(17, 2);
+          ctx.lineTo(32, 30);
+          ctx.lineTo(2, 30);
+          ctx.closePath();
+          ctx.fillStyle = blue;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(17, 9);
+          ctx.lineTo(26, 26);
+          ctx.lineTo(13, 26);
+          ctx.closePath();
+          ctx.fillStyle = lightBlue;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(17, 16);
+          ctx.lineTo(21, 24);
+          ctx.lineTo(13, 24);
+          ctx.closePath();
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        });
+
+        function socialCircle(drawSymbol) {
+          return makePngIcon(24, function (ctx) {
+            ctx.beginPath();
+            ctx.arc(12, 12, 11.5, 0, Math.PI * 2);
+            ctx.fillStyle = blue;
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#ffffff';
+            drawSymbol(ctx);
+          });
+        }
+
+        const youtube = socialCircle(function (ctx) {
+          ctx.beginPath();
+          ctx.moveTo(9.5, 7.5);
+          ctx.lineTo(17, 12);
+          ctx.lineTo(9.5, 16.5);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        const instagram = socialCircle(function (ctx) {
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(6.5, 6.5, 11, 11);
+          ctx.beginPath();
+          ctx.arc(12, 12, 2.7, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(15.3, 8.7, 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const whatsappSocial = socialCircle(function (ctx) {
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(12, 11.7, 5.2, 0.35 * Math.PI, 2.15 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(7.3, 14.8);
+          ctx.lineTo(6.6, 17.5);
+          ctx.lineTo(9.5, 16.6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(12, 11.7, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const linkedin = socialCircle(function (ctx) {
+          ctx.font = 'bold 12px Arial, Helvetica, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('in', 12, 12.6);
+        });
+
+        const facebook = socialCircle(function (ctx) {
+          ctx.font = 'bold 14px Georgia, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('f', 12.2, 13);
+        });
+
+        function contactIcon(drawGlyph) {
+          return makePngIcon(14, function (ctx) {
+            ctx.fillStyle = blue;
+            ctx.strokeStyle = blue;
+            ctx.lineWidth = 1.4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            drawGlyph(ctx);
+          });
+        }
+
+        const pin = contactIcon(function (ctx) {
+          ctx.beginPath();
+          ctx.arc(7, 5.2, 3.3, Math.PI, 0);
+          ctx.lineTo(7, 13);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(7, 5.2, 1.3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        });
+
+        const phone = contactIcon(function (ctx) {
+          ctx.beginPath();
+          ctx.moveTo(3.2, 2.6);
+          ctx.lineTo(5.4, 2.6);
+          ctx.lineTo(6.4, 5.3);
+          ctx.lineTo(5.0, 6.4);
+          ctx.quadraticCurveTo(6.2, 8.8, 8.6, 10.0);
+          ctx.lineTo(9.7, 8.6);
+          ctx.lineTo(12.4, 9.6);
+          ctx.lineTo(12.4, 11.8);
+          ctx.quadraticCurveTo(10.0, 12.8, 6.4, 9.2);
+          ctx.quadraticCurveTo(2.4, 5.2, 3.2, 2.6);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        const mail = contactIcon(function (ctx) {
+          ctx.strokeRect(1.5, 3, 11, 8);
+          ctx.beginPath();
+          ctx.moveTo(1.7, 3.3);
+          ctx.lineTo(7, 7.6);
+          ctx.lineTo(12.3, 3.3);
+          ctx.stroke();
+        });
+
+        const globe = contactIcon(function (ctx) {
+          ctx.beginPath();
+          ctx.arc(7, 7, 5.3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(7, 7, 2.4, 5.3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(1.9, 7);
+          ctx.lineTo(12.1, 7);
+          ctx.stroke();
+        });
+
+        const ticket = contactIcon(function (ctx) {
+          ctx.beginPath();
+          ctx.rect(1.5, 3.3, 11, 7.4);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(4.2, 5.8);
+          ctx.lineTo(9.8, 5.8);
+          ctx.moveTo(4.2, 8.2);
+          ctx.lineTo(8.2, 8.2);
+          ctx.stroke();
+        });
+
+        const whatsapp = contactIcon(function (ctx) {
+          ctx.beginPath();
+          ctx.arc(7, 6.8, 5, 0.35 * Math.PI, 2.15 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(2.6, 9.7);
+          ctx.lineTo(1.9, 12.6);
+          ctx.lineTo(4.7, 11.7);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        return {
+          logoMark: logoMark,
+          youtube: youtube,
+          instagram: instagram,
+          whatsappSocial: whatsappSocial,
+          linkedin: linkedin,
+          facebook: facebook,
+          pin: pin,
+          phone: phone,
+          mail: mail,
+          globe: globe,
+          ticket: ticket,
+          whatsapp: whatsapp
+        };
+      }
+
+      const ICONS = createIcons();
+
+      function getFormData() {
+        const data = { fotoDataUrl: currentFotoDataUrl };
+        textFieldIds.forEach(function (id) {
+          const el = document.getElementById(id);
+          data[id] = el ? el.value : DEFAULTS[id];
+        });
+        return data;
+      }
+
+      function setFormData(data) {
+        textFieldIds.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el && typeof data[id] === 'string') {
+            el.value = data[id];
+          }
+        });
+        currentFotoDataUrl = typeof data.fotoDataUrl === 'string' ? data.fotoDataUrl : '';
+        updateMiniPhoto();
+      }
+
+      function updateMiniPhoto() {
+        if (currentFotoDataUrl) {
+          miniPhotoPreview.innerHTML = '<img src="' + currentFotoDataUrl + '" alt="Foto">';
+          btnRemovePhoto.style.display = 'inline-flex';
+        } else {
+          miniPhotoPreview.textContent = 'Sem foto';
+          btnRemovePhoto.style.display = 'none';
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return Object.assign({}, DEFAULTS);
+          return Object.assign({}, DEFAULTS, JSON.parse(raw));
+        } catch (e) {
+          return Object.assign({}, DEFAULTS);
+        }
+      }
+
+      function saveState(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Ignora caso exceda limite do localStorage
+        }
+      }
+
+      function processUploadedPhoto(file) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const size = 220;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, size, size);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            ctx.restore();
+
+            currentFotoDataUrl = canvas.toDataURL('image/png');
+            updateMiniPhoto();
+            render();
+            showToast('Foto recortada em círculo e aplicada na assinatura.', false);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function buildLogoHtml(logoUrl) {
+        const cleanUrl = normalizeUrl(logoUrl);
+        if (cleanUrl) {
+          return '<img src="' + escapeHtml(cleanUrl) + '" alt="Diversa Tecnologia" width="160" style="display: block; max-width: 165px; height: auto; border: 0; margin: 0 auto;">';
+        }
+
+        // Fallback estilizado em HTML/SVG-PNG inline para nunca quebrar
+        return (
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 0 auto;">' +
+          '<tr>' +
+          '<td valign="middle" style="padding: 0 7px 0 0; vertical-align: middle;">' +
+          '<img src="' + ICONS.logoMark + '" alt="" width="30" height="30" style="display: block; width: 30px; height: 30px; border: 0;">' +
+          '</td>' +
+          '<td valign="middle" align="left" style="vertical-align: middle; text-align: left; padding: 0;">' +
+          '<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 16px; line-height: 17px; font-weight: bold; letter-spacing: 0.8px; color: #00529b; white-space: nowrap;">DIVERSA</div>' +
+          '<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 9px; line-height: 11px; font-weight: bold; letter-spacing: 2.3px; color: #00a8e8; white-space: nowrap;">TECNOLOGIA</div>' +
+          '</td>' +
+          '</tr>' +
+          '</table>'
+        );
+      }
+
+      function buildPhotoHtml(fotoDataUrl) {
+        if (fotoDataUrl) {
+          return '<img src="' + fotoDataUrl + '" alt="Foto de perfil" width="110" height="110" style="display: block; width: 110px; height: 110px; border-radius: 50%; border: 4px solid #00529b; object-fit: cover; margin: 0 auto;">';
+        }
+        return (
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; margin: 0 auto;">' +
+          '<tr>' +
+          '<td width="110" height="110" style="width: 110px; height: 110px; border-radius: 50%; border: 4px solid #00529b; background-color: #f4f8fc; font-size: 1px; line-height: 1px;">&nbsp;</td>' +
+          '</tr>' +
+          '</table>'
+        );
+      }
+
+      function buildSocialRowHtml(data) {
+        const waHref = normalizeUrl(data.linkWhatsappSocial) || buildWaHref(data.whatsapp);
+        const items = [
+          { href: normalizeUrl(data.linkYoutube), icon: ICONS.youtube, label: 'YouTube' },
+          { href: normalizeUrl(data.linkInstagram), icon: ICONS.instagram, label: 'Instagram' },
+          { href: waHref, icon: ICONS.whatsappSocial, label: 'WhatsApp' },
+          { href: normalizeUrl(data.linkLinkedin), icon: ICONS.linkedin, label: 'LinkedIn' },
+          { href: normalizeUrl(data.linkFacebook), icon: ICONS.facebook, label: 'Facebook' }
+        ].filter(function (item) {
+          return Boolean(item.href);
+        });
+
+        if (items.length === 0) return '';
+
+        const cells = items.map(function (item, idx) {
+          const padRight = idx < items.length - 1 ? '6px' : '0';
+          return (
+            '<td style="padding: 0 ' + padRight + ' 0 0;">' +
+            '<a href="' + escapeHtml(item.href) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(item.label) + '" style="text-decoration: none;">' +
+            '<img src="' + item.icon + '" alt="' + escapeHtml(item.label) + '" width="24" height="24" style="display: block; width: 24px; height: 24px; border: 0;">' +
+            '</a>' +
+            '</td>'
+          );
+        });
+
+        return (
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 0 auto;">' +
+          '<tr>' + cells.join('') + '</tr>' +
+          '</table>'
+        );
+      }
+
+      function buildContactRow(iconSrc, contentHtml) {
+        return (
+          '<tr>' +
+          '<td width="20" valign="middle" style="width: 20px; padding: 2px 6px 2px 0; vertical-align: middle;">' +
+          '<img src="' + iconSrc + '" alt="" width="14" height="14" style="display: block; width: 14px; height: 14px; border: 0;">' +
+          '</td>' +
+          '<td valign="middle" style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 13.5px; line-height: 19px; color: #00529b; padding: 2px 0; vertical-align: middle;">' +
+          contentHtml +
+          '</td>' +
+          '</tr>'
+        );
+      }
+
+      function buildSignatureHtml(data) {
+        const nome = data.nome.trim();
+        const cargo = data.cargo.trim();
+        const email = data.email.trim();
+        const endereco = data.endereco.trim();
+        const telefone = data.telefone.trim();
+        const site = normalizeUrl(data.site);
+        const chamados = normalizeUrl(data.chamados);
+        const whatsapp = data.whatsapp.trim();
+
+        const linkIndicacao = normalizeUrl(data.linkIndicacao) || 'https://diversatecnologia.com.br';
+        const linkAvaliacao = normalizeUrl(data.linkAvaliacao) || 'https://g.page/r/Cbi_RJOoL9jOEAE/review';
+
+        const socialRow = buildSocialRowHtml(data);
+
+        const leftColumnHtml =
+          '<td valign="middle" align="center" style="vertical-align: middle; text-align: center; padding: 4px 18px 4px 0;">' +
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 0 auto;">' +
+          '<tr><td align="center" style="padding: 0 0 12px 0;">' + buildLogoHtml(data.logoUrl) + '</td></tr>' +
+          '<tr><td align="center" style="padding: 0 0 ' + (socialRow ? '12px' : '0') + ' 0;">' + buildPhotoHtml(data.fotoDataUrl) + '</td></tr>' +
+          (socialRow ? '<tr><td align="center" style="padding: 0;">' + socialRow + '</td></tr>' : '') +
+          '</table>' +
+          '</td>';
+
+        const dividerHtml =
+          '<td width="4" style="width: 4px; background-color: #00529b; padding: 0; font-size: 1px; line-height: 1px;">&nbsp;</td>';
+
+        const rightRows = [];
+        if (nome) {
+          rightRows.push(
+            '<tr><td style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 20px; line-height: 24px; font-weight: bold; color: #00529b; padding: 0 0 2px 0;">' +
+            escapeHtml(nome) +
+            '</td></tr>'
+          );
+        }
+        if (cargo) {
+          rightRows.push(
+            '<tr><td style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 14px; line-height: 18px; font-weight: normal; color: #595959; padding: 0 0 10px 0;">' +
+            escapeHtml(cargo) +
+            '</td></tr>'
+          );
+        }
+
+        const contacts = [];
+        if (endereco) {
+          contacts.push(buildContactRow(
+            ICONS.pin,
+            '<span style="color: #00529b;">' + escapeHtml(endereco) + '</span>'
+          ));
+        }
+        if (telefone) {
+          contacts.push(buildContactRow(
+            ICONS.phone,
+            '<a href="' + escapeHtml(buildTelHref(telefone)) + '" style="color: #00529b; text-decoration: none;"><span style="color: #00529b; text-decoration: none;">' + escapeHtml(telefone) + '</span></a>'
+          ));
+        }
+        if (email) {
+          contacts.push(buildContactRow(
+            ICONS.mail,
+            '<a href="mailto:' + escapeHtml(email) + '" style="color: #00529b; text-decoration: none;"><span style="color: #00529b; text-decoration: none;">' + escapeHtml(email) + '</span></a>'
+          ));
+        }
+        if (site) {
+          contacts.push(buildContactRow(
+            ICONS.globe,
+            '<a href="' + escapeHtml(site) + '" target="_blank" rel="noopener noreferrer" style="color: #00529b; text-decoration: none;"><span style="color: #00529b; text-decoration: none;">' + escapeHtml(data.site.trim()) + '</span></a>'
+          ));
+        }
+        if (chamados) {
+          contacts.push(buildContactRow(
+            ICONS.ticket,
+            '<a href="' + escapeHtml(chamados) + '" target="_blank" rel="noopener noreferrer" style="color: #00529b; text-decoration: none;"><span style="color: #00529b; text-decoration: none;">' + escapeHtml(data.chamados.trim()) + '</span></a>' +
+            ' <span style="color: #595959;">(abertura de chamado)</span>'
+          ));
+        }
+        if (whatsapp) {
+          const waHref = buildWaHref(whatsapp);
+          const waText = 'Fale com a gente pelo WhatsApp (' + formatWaDisplay(whatsapp) + ')';
+          contacts.push(buildContactRow(
+            ICONS.whatsapp,
+            '<a href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" style="color: #00529b; font-weight: bold; text-decoration: none;"><span style="color: #00529b; font-weight: bold; text-decoration: none;">' + escapeHtml(waText) + '</span></a>'
+          ));
+        }
+
+        if (contacts.length > 0) {
+          rightRows.push(
+            '<tr><td style="padding: 0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">' +
+            contacts.join('') +
+            '</table></td></tr>'
+          );
+        }
+
+        const rightColumnHtml =
+          '<td valign="middle" style="vertical-align: middle; padding: 4px 0 4px 20px;">' +
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">' +
+          rightRows.join('') +
+          '</table>' +
+          '</td>';
+
+        const upperBlock =
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">' +
+          '<tr>' + leftColumnHtml + dividerHtml + rightColumnHtml + '</tr>' +
+          '</table>';
+
+        const lowerBlock =
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; max-width: 650px; width: 100%;">' +
+          '<tr><td style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 13px; line-height: 18px; color: #c55a11; padding: 14px 0 6px 0;">' +
+          'Conhece alguém que poderia se beneficiar dos nossos serviços? Indique e, se a parceria se concretizar, você será recompensado! ' +
+          '<a href="' + escapeHtml(linkIndicacao) + '" target="_blank" rel="noopener noreferrer" style="color: #0000ff; text-decoration: underline;"><span style="color: #0000ff; text-decoration: underline;">Clique aqui para enviar sua indicação!</span></a>' +
+          '</td></tr>' +
+          '<tr><td style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 13px; line-height: 18px; color: #008000; padding: 0 0 12px 0;">' +
+          'Ficou satisfeito com o atendimento de hoje? Conte sua experiência em nosso Google! Leva menos de 30 segundos para nos avaliar: ' +
+          '<a href="' + escapeHtml(linkAvaliacao) + '" target="_blank" rel="noopener noreferrer" style="color: #0000ff; text-decoration: underline;"><span style="color: #0000ff; text-decoration: underline;">' + escapeHtml(data.linkAvaliacao.trim() || 'https://g.page/r/Cbi_RJOoL9jOEAE/review') + '</span></a>' +
+          '</td></tr>' +
+          '<tr><td style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 9.5px; line-height: 1.3; color: #7f7f7f; max-width: 650px; padding: 0;">' +
+          escapeHtml(LEGAL_NOTICE) +
+          '</td></tr>' +
+          '</table>';
+
+        return (
+          '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; font-family: Calibri, Arial, Helvetica, sans-serif; background-color: transparent;">' +
+          '<tr><td style="padding: 0;">' + upperBlock + '</td></tr>' +
+          '<tr><td style="padding: 0;">' + lowerBlock + '</td></tr>' +
+          '</table>'
+        );
+      }
+
+      function render() {
+        const data = getFormData();
+        saveState(data);
+        previewStage.innerHTML = buildSignatureHtml(data);
+      }
+
+      function showToast(message, isError) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.className = 'toast visible ' + (isError ? 'error' : 'success');
+        toastTimer = setTimeout(function () {
+          toastEl.className = 'toast';
+        }, 4500);
+      }
+
+      async function copyRichSignature() {
+        const html = buildSignatureHtml(getFormData());
+        const plainText = previewStage.innerText.trim();
+        let copied = false;
+
+        const sandbox = document.createElement('div');
+        sandbox.setAttribute('contenteditable', 'true');
+        sandbox.style.position = 'fixed';
+        sandbox.style.left = '-9999px';
+        sandbox.style.top = '0';
+        sandbox.style.backgroundColor = '#ffffff';
+        sandbox.innerHTML = html;
+        document.body.appendChild(sandbox);
+
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(sandbox);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copied = document.execCommand('copy');
+          selection.removeAllRanges();
+        } catch (err) {
+          copied = false;
+        } finally {
+          document.body.removeChild(sandbox);
+        }
+
+        if (!copied && navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'text/html': new Blob([html], { type: 'text/html' }),
+                'text/plain': new Blob([plainText], { type: 'text/plain' })
+              })
+            ]);
+            copied = true;
+          } catch (err) {
+            copied = false;
+          }
+        }
+
+        if (copied) {
+          showToast('Assinatura copiada! Cole diretamente no Outlook, Exchange ou Gmail usando Ctrl+V.', false);
+        } else {
+          showToast('Não foi possível copiar automaticamente. Use o botão "Baixar Arquivo .HTML".', true);
+        }
+      }
+
+      function slugifyFilename(name) {
+        const base = String(name || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        return base ? 'assinatura-' + base + '.html' : 'assinatura-diversa.html';
+      }
+
+      function downloadHtmlFile() {
+        const data = getFormData();
+        const tableHtml = buildSignatureHtml(data);
+        const title = data.nome.trim() ? 'Assinatura - ' + data.nome.trim() : 'Assinatura - Diversa Tecnologia';
+        const fullHtml =
+          '<!DOCTYPE html>\n' +
+          '<html lang="pt-BR">\n' +
+          '<head>\n' +
+          '  <meta charset="UTF-8">\n' +
+          '  <title>' + escapeHtml(title) + '</title>\n' +
+          '</head>\n' +
+          '<body style="margin: 0; padding: 16px; background-color: #ffffff;">\n' +
+          '  ' + tableHtml + '\n' +
+          '</body>\n' +
+          '</html>\n';
+
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = slugifyFilename(data.nome);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        showToast('Arquivo "' + a.download + '" baixado com sucesso.', false);
+      }
+
+      async function copyHtmlCode() {
+        const html = buildSignatureHtml(getFormData());
+        let copied = false;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(html);
+            copied = true;
+          } catch (err) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = html;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (copied) {
+          showToast('Código HTML copiado para a área de transferência.', false);
+        } else {
+          showToast('Não foi possível copiar o código HTML.', true);
+        }
+      }
+
+      btnChoosePhoto.addEventListener('click', function () {
+        fotoInput.click();
+      });
+
+      fotoInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          processUploadedPhoto(file);
+        }
+      });
+
+      btnRemovePhoto.addEventListener('click', function () {
+        currentFotoDataUrl = '';
+        fotoInput.value = '';
+        updateMiniPhoto();
+        render();
+        showToast('Foto removida. Círculo azul padrão restaurado.', false);
+      });
+
+      form.addEventListener('input', function () {
+        render();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        fotoInput.value = '';
+        setFormData(DEFAULTS);
+        render();
+        showToast('Valores padrão restaurados.', false);
+      });
+
+      document.getElementById('btnCopyRich').addEventListener('click', copyRichSignature);
+      document.getElementById('btnDownloadHtml').addEventListener('click', downloadHtmlFile);
+      document.getElementById('btnCopyCode').addEventListener('click', copyHtmlCode);
+
+      // Inicialização
+      setFormData(loadState());
+      render();
+    })();
+  </script>
+</body>
+</html>
